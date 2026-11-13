@@ -243,7 +243,10 @@ def project_mailing_list(list_id):
             else:
                 sender_username = None
 
-            subject = email.subject
+            if email.subject:
+                subject = html.escape(email.subject)
+            else:
+                subject = "<em>(no subject)</em>"
             message_id = f"<{email.message_id}>"
             archive_url = f"{mailing_list.url()}/{quote(message_id)}"
 
@@ -262,7 +265,7 @@ def project_mailing_list(list_id):
                 event.event_type = EventType.external_event
                 event.mailing_list_id = mailing_list.id
                 event.external_source = "lists.sr.ht"
-                event.external_summary = f"<a href='{archive_url}'>{html.escape(subject)}</a>"
+                event.external_summary = f"<a href='{archive_url}'>{subject}</a>"
                 event.external_details = (f"{attrib} via " +
                         f"<a href='{mailing_list.url()}'>{mailing_list.name}</a>")
                 event.external_url = archive_url
