@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"os"
 	"strconv"
+	"time"
 
 	"git.sr.ht/~sircmpwn/core-go/config"
 	"git.sr.ht/~sircmpwn/core-go/server"
@@ -46,10 +47,24 @@ func main() {
 		"project-del-queue-size", config.DefaultQueueSize)
 	projectQueue := work.NewQueue("project", projectQueueSize)
 
+	var (
+		loaderTimeout time.Duration
+		err           error
+	)
+
+	if to, ok := appConfig.Get("hub.sr.ht::api", "max-duration"); ok {
+		loaderTimeout, err = time.ParseDuration(to)
+		if err != nil {
+			panic(err)
+		}
+	} else {
+		loaderTimeout = 3 * time.Second
+	}
+
 	gsrv := server.New("hub.sr.ht", ":5114", appConfig, os.Args).
 		WithDefaultMiddleware().
 		WithMiddleware(
-			loaders.Middleware,
+			loaders.Middleware(loaderTimeout),
 			account.Middleware(accountQueue),
 			graph.ProjectMiddleware(projectQueue),
 		).

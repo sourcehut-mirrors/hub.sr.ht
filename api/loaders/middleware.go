@@ -28,8 +28,11 @@ type Loaders struct {
 	UsersByName UsersByNameLoader
 }
 
-func fetchUsersByID(ctx context.Context) func(ids []int) ([]*model.User, []error) {
+func fetchUsersByID(ctx context.Context, timeout time.Duration) func(ids []int) ([]*model.User, []error) {
 	return func(ids []int) ([]*model.User, []error) {
+		ctx, done := context.WithTimeout(ctx, timeout)
+		defer done()
+
 		users := make([]*model.User, len(ids))
 		if err := database.WithTx(ctx, &sql.TxOptions{
 			Isolation: 0,
@@ -72,8 +75,11 @@ func fetchUsersByID(ctx context.Context) func(ids []int) ([]*model.User, []error
 	}
 }
 
-func fetchUsersByName(ctx context.Context) func(names []string) ([]*model.User, []error) {
+func fetchUsersByName(ctx context.Context, timeout time.Duration) func(names []string) ([]*model.User, []error) {
 	return func(names []string) ([]*model.User, []error) {
+		ctx, done := context.WithTimeout(ctx, timeout)
+		defer done()
+
 		users := make([]*model.User, len(names))
 		if err := database.WithTx(ctx, &sql.TxOptions{
 			Isolation: 0,
@@ -124,23 +130,26 @@ func (or OwnerIDProjectName) Value() (driver.Value, error) {
 	return fmt.Sprintf("(%d,%q)", or.OwnerID, or.ProjectName), nil
 }
 
-func Middleware(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		ctx := context.WithValue(r.Context(), loadersCtxKey, &Loaders{
-			UsersByID: UsersByIDLoader{
-				maxBatch: 100,
-				wait:     1 * time.Millisecond,
-				fetch:    fetchUsersByID(r.Context()),
-			},
-			UsersByName: UsersByNameLoader{
-				maxBatch: 100,
-				wait:     1 * time.Millisecond,
-				fetch:    fetchUsersByName(r.Context()),
-			},
+func Middleware(timeout time.Duration) func(next http.Handler) http.Handler {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			loaderCtx := context.WithoutCancel(r.Context())
+			ctx := context.WithValue(r.Context(), loadersCtxKey, &Loaders{
+				UsersByID: UsersByIDLoader{
+					maxBatch: 100,
+					wait:     1 * time.Millisecond,
+					fetch:    fetchUsersByID(loaderCtx, timeout),
+				},
+				UsersByName: UsersByNameLoader{
+					maxBatch: 100,
+					wait:     1 * time.Millisecond,
+					fetch:    fetchUsersByName(loaderCtx, timeout),
+				},
+			})
+			r = r.WithContext(ctx)
+			next.ServeHTTP(w, r)
 		})
-		r = r.WithContext(ctx)
-		next.ServeHTTP(w, r)
-	})
+	}
 }
 
 func ForContext(ctx context.Context) *Loaders {
