@@ -1,6 +1,6 @@
 {% extends "project-base.html" %}
 {% block title %}
-<title>Delete {{resource_type}} - {{project.name}}</title>
+<title>remove {{resource_type}} &ndash; {{project.owner.canonical_name}}/{{project.name}} @ {{domain}}</title>
 {% endblock %}
 {% block content %}
 <form class="container" method="POST">

@@ -1,6 +1,7 @@
 {% extends "layout.html" %}
 {% block title %}
-<title>{{res.name}} projects - {{cfg("sr.ht", "site-name")}}</title>
+<title>{{kind | lower}} {{res.owner.canonical_name}}/{{res.name}}'s projects @ {{domain}}</title>
+{# lowercased to be inline with most other titles on the site #}
 {% endblock %}
 {% block content %}
 <form class="container">

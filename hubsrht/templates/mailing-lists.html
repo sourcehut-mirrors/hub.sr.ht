@@ -1,7 +1,4 @@
 {% extends "resource-list.html" %}
-{% block title %}
-<title>{{project.name}} mailing lists</title>
-{% endblock %}
 {% block resource_list %}
 {% if not any(mailing_lists) %}
 <div class="alert alert-info">

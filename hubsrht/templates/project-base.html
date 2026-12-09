@@ -1,4 +1,7 @@
 {% extends "layout.html" %}
+{% block title %}
+<title>{{owner.canonical_name}}/{{project.name}} @ {{domain}}</title>
+{% endblock %}
 {% block body %}
 <div class="header-tabbed">
   <div class="container">
