@@ -1,8 +1,8 @@
-image: alpine/3.22
+image: alpine/3.24
 repositories:
   sr.ht: >
-    https://mirror.sr.ht/alpine/v3.22/sr.ht/
-    https://mirror.sr.ht/alpine/alpine%40sr.ht.rsa.pub
+    https://mirror.srht.network/alpine/v3.24/sr.ht/
+    https://mirror.srht.network/alpine/alpine%40sr.ht.rsa.pub
     alpine@sr.ht.rsa.pub
 packages:
   - rsync
@@ -19,8 +19,8 @@ sources:
 environment:
   PREFIX: /usr
   project: hub.sr.ht
-  remote: deploy@mirror.sr.ht
-  remote_path: /var/www/mirror.sr.ht/alpine
+  remote: deploy@rsync.mirror.srht.network
+  remote_path: /var/www/mirror/alpine
   master: deploy@hub.sr.ht
 secrets:
   - fa00a8d3-7b63-42d5-8060-3bb31c3e3018 # ssh deploy key
